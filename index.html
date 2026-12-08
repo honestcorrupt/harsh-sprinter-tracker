@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060412">
+<title>HARSH — 100m Sprinter System</title>
+<style>
+:root{--bg:#060412;--panel:#110c28e6;--line:#3d2a78;--p:#a76cff;--b:#42c5ff;--t:#f0ecff;--m:#a59cc6;--g:#ffd66b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#2a1b63,var(--bg) 60%) fixed;color:var(--t);font:15px/1.55 system-ui,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;max-width:1000px;margin:auto;padding:14px}
+button,.btn{font:inherit;color:inherit;cursor:pointer;background:#170f35;border:1px solid var(--line);border-radius:8px;padding:9px 13px;transition:.2s}
+button:hover,.btn:hover{border-color:var(--b);box-shadow:0 0 14px #42c5ff66}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:#060412e6}
+nav button{white-space:nowrap}
+nav button.on{background:linear-gradient(120deg,#5b25bd,#175c9e);border-color:#c49cff}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 0 22px #6f38c533}
+.panel:before,.panel:after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--b)}
+.panel:before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.panel:after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.eye{font-size:11px;letter-spacing:3px;color:var(--b);font-weight:800}
+h1,h2,h3{margin:4px 0 8px;line-height:1.2}
+.muted{color:var(--m);font-size:13px}
+.tab{display:none}.tab.on{display:block;animation:in .5s}
+@keyframes in{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:10px;min-height:340px}
+.hero h1{font-size:clamp(38px,9vw,72px);letter-spacing:6px;text-shadow:0 0 16px var(--p),0 0 44px var(--p);animation:glitch 4s infinite}
+@keyframes glitch{91%{transform:translate(4px,-2px);text-shadow:-4px 0 var(--b),4px 0 #ff4fd8}93%{transform:translate(-4px,2px)}95%{transform:none}}
+.hero svg{width:100%;max-height:360px;overflow:visible}
+.aura{transform-origin:200px 180px;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.runner{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-9px)}}
+.leg,.arm{animation:swing .5s ease-in-out infinite alternate}
+.leg{transform-origin:196px 214px}.arm{transform-origin:214px 140px}
+.alt{animation-delay:-.5s}
+@keyframes swing{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+.speed{stroke-dasharray:60 140;animation:dash .6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-200}}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stats .panel{margin:0}
+.stats b{display:block;font-size:24px}
+.bar{height:10px;background:#090619;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--b));box-shadow:0 0 12px var(--b);transition:width .8s}
+.item{display:flex;gap:12px;align-items:center;padding:11px;margin:8px 0;border:1px solid var(--line);border-radius:9px;background:#160f30;cursor:pointer;transition:.25s}
+.item:hover{transform:translateX(5px);border-color:var(--p)}
+.item.done{border-color:#58d6a7;background:#102a24}
+.item input{width:18px;height:18px;accent-color:var(--p);flex:none}
+.item span{flex:1}
+.xp{color:var(--g);font-size:12px;white-space:nowrap;font-style:normal}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #2d2150;vertical-align:top}
+th{color:var(--b)}td:first-child{color:var(--g);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#140e2c;transition:.3s}
+.card:hover{transform:translateY(-5px);box-shadow:0 0 20px #a76cff77}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal div{padding:8px 0;border:1px solid #2d2150;border-radius:6px;font-size:13px}
+.cal .h{border:0;color:var(--m)}
+.cal .l1{background:#2b1b5e}.cal .l2{background:#49299a}.cal .l3{background:#6a3be0}
+.cal .l4{background:linear-gradient(135deg,var(--p),var(--b));box-shadow:0 0 12px var(--b)}
+.cal .now{outline:2px solid #fff}
+input[type=number],select{background:#090619;color:#fff;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card{cursor:pointer;text-align:left;width:100%}
+.card h3{margin-top:8px}
+.demo{width:100%;height:130px;display:block;background:radial-gradient(circle,#2c1a5e,#0d0920 75%);border-radius:8px}
+#demo .window{max-height:92vh;overflow:auto;width:100%;text-align:left;padding:18px}
+#demo .demo{height:210px}
+#demo li{margin:6px 0}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;text-align:center}
+.pics div{border:1px solid var(--line);border-radius:10px;padding:10px;background:#160f30}
+.pics span{display:block;font-size:44px;animation:bob 1s ease-in-out infinite alternate}
+.race{width:100%;display:block}
+.warn{border-left:3px solid var(--g);padding:9px 12px;background:#251e17;border-radius:6px}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#04020cf5;padding:20px;text-align:center}
+.ov.hide{display:none}
+.window{border:2px solid var(--b);border-radius:10px;padding:28px;max-width:420px;background:#0b0f2c;box-shadow:0 0 40px #42c5ff88,inset 0 0 30px #42c5ff33;animation:open .6s}
+@keyframes open{0%{transform:scaleY(.02);opacity:0}50%{transform:scaleY(.02);opacity:1}}
+#toast{position:fixed;right:14px;bottom:14px;z-index:8;background:#101a45;border:1px solid var(--b);border-radius:8px;padding:12px 18px;transform:translateX(140%);transition:.35s;visibility:hidden}
+#toast.show{transform:none;visibility:visible}
+footer{text-align:center;color:var(--m);padding:20px;font-size:12px;letter-spacing:2px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center}.stats{grid-template-columns:1fr 1fr}}
+.still *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="ov" id="intro"><div class="window">
+  <div class="eye">! SYSTEM NOTIFICATION</div>
+  <h2>You have been chosen as a Player.</h2>
+  <p>Harsh, will you accept the path of the sprinter?</p>
+  <button id="accept">ACCEPT</button>
+</div></div>
+<div class="ov hide" id="levelup"><div class="window">
+  <div class="eye">SYSTEM</div><h1 id="luTitle">LEVEL UP!</h1><p id="luText"></p>
+  <button onclick="$('levelup').classList.add('hide')">CONTINUE</button>
+</div></div>
+
+<div class="ov hide" id="demo" role="dialog" aria-modal="true"><div class="window">
+  <div id="demoBody"></div>
+  <div class="row"><button id="slow">🐢 Slow</button><button id="pause">⏸ Pause</button><button id="close">✕ Close</button></div>
+</div></div>
+
+<div class="app">
+<nav id="nav"></nav>
+
+<section class="tab" id="home">
+  <div class="hero">
+    <div>
+      <div class="eye">PLAYER PROFILE · 100M</div>
+      <h1>HARSH</h1>
+      <p id="quote"></p>
+    </div>
+    <!-- Original character artwork -->
+    <svg viewBox="0 0 400 360" role="img" aria-label="Original anime-style sprinter running">
+      <g class="aura" fill="none" stroke="#a76cff">
+        <circle cx="200" cy="180" r="150" stroke-dasharray="4 14" stroke-width="3"/>
+        <circle cx="200" cy="180" r="125" stroke-dasharray="90 40" opacity=".5"/>
+      </g>
+      <g stroke="#42c5ff" stroke-width="4" stroke-linecap="round">
+        <path class="speed" d="M10 120H130"/><path class="speed" d="M0 185H110"/><path class="speed" d="M30 255H140"/>
+      </g>
+      <g class="runner" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path class="arm alt" d="M214 142L170 160L155 130" stroke="#a86a48" stroke-width="17"/>
+        <g class="leg alt"><path d="M196 214L160 262L108 262" stroke="#a86a48" stroke-width="22"/><path d="M110 262L91 252" stroke="#ff8a3d" stroke-width="18"/></g>
+        <path d="M222 132L196 212" stroke="#12a6a0" stroke-width="48"/>
+        <path d="M229 137L205 206" stroke="#ffd66b" stroke-width="7"/>
+        <g class="leg"><path d="M196 214L240 254L232 314" stroke="#c9825a" stroke-width="23"/><path d="M232 316L258 318" stroke="#ff8a3d" stroke-width="18"/></g>
+        <circle cx="240" cy="95" r="30" fill="#c9825a"/>
+        <path d="M209 98C195 60 228 45 252 57L284 52L267 70L281 80L254 76C236 76 223 82 220 106Z" fill="#7a3b1d"/>
+        <path d="M214 82Q240 68 269 83" stroke="#fff" stroke-width="7"/>
+        <path d="M214 82L180 70M214 85L184 94" stroke="#fff" stroke-width="4"/>
+        <path d="M250 94L263 92" stroke="#2a1408" stroke-width="5"/>
+        <path d="M250 113Q258 116 264 111" stroke="#2a1408" stroke-width="3"/>
+        <path class="arm" d="M214 142L248 178L285 158" stroke="#c9825a" stroke-width="17"/>
+      </g>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="panel"><span class="eye">RANK</span><b id="rank"></b><span class="muted" id="rankName"></span></div>
+    <div class="panel"><span class="eye">LEVEL</span><b id="level"></b><span class="muted">every 100 XP</span></div>
+    <div class="panel"><span class="eye">XP</span><b id="total"></b><div class="bar"><i id="xpBar"></i></div><span class="muted" id="next"></span></div>
+    <div class="panel"><span class="eye">STREAK</span><b id="streak"></b><span class="muted">rest days count too</span></div>
+  </div>
+  <div class="panel"><div class="eye">DAILY QUEST</div><h2 id="focus"></h2><p id="focusText" class="muted"></p><div id="quests"></div><div class="bar"><i id="dayBar"></i></div></div>
+  <div class="panel"><div class="eye">STATUS WINDOW</div><div id="attrs"></div></div>
+</section>
+
+<section class="tab" id="training">
+  <div class="panel"><div class="eye">WEEKLY BLUEPRINT</div><h2>Training plan</h2>
+    <p class="warn">This is an example. Your coach should set distances, reps and weights. Stop if you feel sharp pain, dizziness or chest pain, and tell an adult.</p>
+    <table><thead><tr><th>Day</th><th>Morning</th><th>After tuition</th></tr></thead><tbody id="week"></tbody></table></div>
+  <div class="panel"><div class="eye">SCHOOL DAY</div><h2>Daily timetable</h2><table><tbody id="schedule"></tbody></table></div>
+</section>
+
+<section class="tab" id="exercises">
+  <div class="panel"><div class="eye">SKILL LIBRARY</div><h2>Exercises</h2><p class="muted">Tap a card to see the steps. The figures are simple guides, so ask a coach to check your form.</p><div class="grid" id="exList"></div></div>
+</section>
+
+<section class="tab" id="progress">
+  <div class="panel"><div class="row"><button onclick="move(-1)" aria-label="Previous month">◀</button><b id="month"></b><button onclick="move(1)" aria-label="Next month">▶</button></div><div class="cal" id="cal" style="margin-top:10px"></div></div>
+  <div class="panel"><div class="eye">RECORDS</div><h2>Timed runs</h2>
+    <div class="row" style="justify-content:flex-start"><select id="dist"><option>100m</option><option>30m</option></select><input type="number" id="time" step="0.01" min="2" max="60" placeholder="seconds"><button onclick="addTime()">Save time</button></div>
+    <div id="records"></div></div>
+  <div class="panel"><div class="eye">RANK GATES</div><div id="ranks"></div></div>
+  <div class="panel"><div class="eye">SIDE QUESTS · RESET EVERY MONDAY</div><div id="challenges"></div></div>
+</section>
+
+<section class="tab" id="learn">
+  <div class="panel"><div class="eye">PICTURE GUIDE</div><h2>Your 100m race</h2>
+    <svg class="race" id="race" viewBox="0 0 320 90"></svg>
+    <h3 id="phase" aria-live="polite"></h3><p class="muted" id="phaseText"></p>
+    <div class="row"><button onclick="setPhase(0)">1 · Start</button><button onclick="setPhase(1)">2 · Drive</button><button onclick="setPhase(2)">3 · Top speed</button><button onclick="setPhase(3)">4 · Finish</button></div></div>
+  <div class="panel"><h2>100m basics</h2><ul>
+    <li><b>Start:</b> push back hard and rise gradually.</li>
+    <li><b>Top speed:</b> run tall with relaxed face and shoulders.</li>
+    <li><b>Finish:</b> hold your form through the line.</li>
+    <li><b>Recovery:</b> sleep and rest days are when you get faster.</li></ul></div>
+  <div class="panel"><h2>Fuel</h2>
+    <div class="pics"><div><span>🍚</span><b>Energy</b><br>rice, roti, oats</div><div><span>🥚</span><b>Muscle</b><br>eggs, dal, paneer</div><div><span>🍌</span><b>Fruit & veg</b><br>every day</div><div><span>💧</span><b>Water</b><br>sip all day</div><div><span>😴</span><b>Sleep</b><br>8–9 hours</div></div><ul>
+    <li>Carbs: rice, roti, oats, potatoes, fruit.</li>
+    <li>Protein: milk, curd, paneer, eggs, dal, soy, fish or meat.</li>
+    <li>Drink water through the day. Don't skip meals.</li>
+    <li>No supplements or stimulants without a doctor's advice.</li></ul></div>
+  <div class="panel"><h2>Backup</h2><p class="muted">Progress is saved only in this browser. Export it regularly.</p>
+    <button onclick="exportData()">Export backup</button> <label class="btn">Import backup<input type="file" id="imp" accept=".json" hidden></label></div>
+</section>
+<footer><button id="motion"></button><p>TRAIN HARD · RECOVER HARDER</p></footer>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const TABS=[['home','⌂ Home'],['training','⚡ Training'],['exercises','🏃 Exercises'],['progress','♛ Progress'],['learn','📘 Learn']];
+const WEEK=[ // Monday first: name, morning, afternoon, quests
+['Mon','Acceleration + starts','Recovery, homework','Complete coach-set acceleration session'],
+['Tue','Mobility + easy drills','Supervised strength, 35–50 min','Complete supervised strength basics'],
+['Wed','Top-speed technique / flying runs','Recovery, homework','Complete coach-set top-speed session'],
+['Thu','Easy mobility + drills','Supervised strength, 35–50 min','Complete supervised strength basics'],
+['Fri','Short starts, lower volume','Recovery, homework','Complete short acceleration session'],
+['Sat','Speed endurance OR competition','Easy walk / rest','Complete coach-chosen session'],
+['Sun','Full rest','Full rest','Take a real rest day']];
+const SCHEDULE=[['4:00 AM','Wake, water, check how you feel'],['4:10','Warm-up and mobility'],['4:30–5:35','Track session (easy or rest on recovery days)'],['5:35–5:50','Cool down, shower'],['5:50–6:30','Breakfast, pack food'],['7:00–2:00 PM','School'],['2:00–2:25','Travel and lunch'],['2:30–3:30','Tuition'],['3:30–4:00','Travel, snack'],['4:00–5:00','Strength (Tue/Thu) or recovery'],['5:00–6:00','Shower, snack, free time'],['6:00–6:45','Dinner'],['6:45–7:15','Homework, pack kit'],['7:30 PM','Sleep (8.5 hours)']];
+const EX=[ // name, how, dose, pose
+['A-Skip','Light skip, knee to hip height, toe up.','2 × 15m','M55 30L50 55L75 58L72 80M50 55L40 88M53 38L72 28M53 38L34 48'],
+['B-Skip','Lift knee, extend gently, land under hips.','2 × 15m','M55 30L50 55L74 52L96 66M50 55L40 88M53 38L72 28M53 38L34 48'],
+['High knees','Tall body, quick light steps.','2 × 15m','M55 30L55 55L76 52L76 76M55 55L50 88M55 38L74 44L80 28M55 38L38 50'],
+['Butt kicks','Easy jog, heels toward hips.','2 × 15m','M58 30L52 56L56 74L32 66M52 56L58 90M55 38L74 46M55 38L36 46'],
+['Leg swings','Hold a support, swing smoothly.','10 each leg','M55 30L55 56L88 70M55 56L50 90M55 38L28 46M55 38L72 52'],
+['Wall drive','Lean on wall in a straight line, drive one knee.','2 × 5 each','M100 8V94M62 30L45 56L25 90M45 56L68 62L62 80M60 36L100 38'],
+['3-point start','One hand down, push out and rise gradually.','4 × 10m, full rest','M70 40L40 52L66 66L58 90M40 52L24 72L10 90M68 42L80 90'],
+['Pogo hops','Small quiet bounces from the ankles.','2 × 10','M55 28L55 54L60 70L55 84M55 54L48 70L43 84M55 36L72 50M55 36L38 50'],
+['Squat','Feet flat, knees follow toes.','2–3 × 8','M52 30L42 62L68 64L62 90M42 62L56 70L45 90M50 40L82 42'],
+['Glute bridge','Squeeze hips up, keep back neutral.','2 × 10','M24 80L52 60L76 54L84 82M24 82L55 84'],
+['Side plank','Elbow under shoulder, body straight.','2 × 20s each side','M28 52L96 82M32 55L32 82L52 82']];
+const RANKS=[['E','Newbie Sprinter',0],['D','Rising Runner',150],['C','Track Hunter',450],['B','Elite Sprinter',900],['A','Lightning Hunter',1400],['S','Speed Monarch',1900]];
+const CH=[['Consistency Scout','Follow your plan 4 days this week',80],['Technique Student','Study one exercise and note two cues',40],['Recovery Guardian','Sleep on time 5 nights',60],['Fuel the Engine','No skipped meals for 5 days',70]];
+const QUOTES=['Be faster than yesterday.','Every rep raises your level.','Discipline today. Champion tomorrow.','Rest is part of the quest.'];
+
+const KEY='harsh_sprinter_system_v1';
+let S={days:{},ch:{},times:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const key=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const wd=(d=new Date())=>(d.getDay()+6)%7;
+const monday=()=>{const d=new Date();d.setDate(d.getDate()-wd(d));return key(d)};
+const done=k=>(S.days[k]&&S.days[k].done||[]).filter(q=>/^[0-3]$/.test(q));
+const quests=i=>['Warm up or gentle mobility',WEEK[i][3],'Eat proper meals and drink water','Be in bed on time'];
+function xp(){let n=0;for(const k in S.days){const c=done(k).length;n+=c*10+(c==4?20:0)}for(const id in S.ch)if(S.ch[id])n+=CH[id.split(':')[1]]?.[2]||0;return n}
+const rankOf=x=>RANKS.reduce((r,a,i)=>x>=a[2]?i:r,0);
+function streak(){const d=new Date();let n=0;if(!done(key(d)).length)d.setDate(d.getDate()-1);while(done(key(d)).length){n++;d.setDate(d.getDate()-1)}return n}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Cannot save here. Export a backup.')}}
+let tt;function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+
+function change(fn){
+  const a=xp();fn();save();render();const b=xp();
+  if(b>a)toast(`+${b-a} XP`);
+  const ru=rankOf(b)>rankOf(a),lu=Math.floor(b/100)>Math.floor(a/100);
+  if(ru||lu){$('luTitle').textContent=ru?'RANK UP!':'LEVEL UP!';$('luText').textContent=ru?`You are now ${RANKS[rankOf(b)][0]}-Rank: ${RANKS[rankOf(b)][1]}`:`You reached level ${Math.floor(b/100)+1}`;$('levelup').classList.remove('hide');burst()}
+}
+function toggle(i){change(()=>{const k=key(),l=done(k),q=String(i);S.days[k]={done:l.includes(q)?l.filter(x=>x!==q):[...l,q]}})}
+function claim(i){const id=monday()+':'+i;change(()=>S.ch[id]=!S.ch[id])}
+const item=(on,text,right,call)=>`<label class="item ${on?'done':''}"><input type="checkbox" ${on?'checked':''} onchange="${call}"><span>${text}</span><em class="xp">${right}</em></label>`;
+
+function render(){
+  const x=xp(),r=rankOf(x),n=RANKS[r+1],i=wd(),d=done(key());
+  $('rank').textContent=RANKS[r][0];$('rankName').textContent=RANKS[r][1];
+  $('level').textContent=Math.floor(x/100)+1;$('total').textContent=x;
+  $('xpBar').style.width=(n?(x-RANKS[r][2])/(n[2]-RANKS[r][2])*100:100)+'%';
+  $('next').textContent=n?`${n[2]-x} to ${n[0]}-Rank`:'Max rank';
+  $('streak').textContent=streak()+' 🔥';
+  $('focus').textContent=WEEK[i][1];$('focusText').textContent='After tuition: '+WEEK[i][2];
+  $('quests').innerHTML=quests(i).map((q,j)=>item(d.includes(String(j)),q,'+10 XP',`toggle(${j})`)).join('');
+  $('dayBar').style.width=d.length*25+'%';
+  const c=[0,0,0,0];for(const k in S.days)done(k).forEach(q=>c[q]++);
+  $('attrs').innerHTML=['Mobility','Training','Fuel','Recovery'].map((a,j)=>`<div class="row"><b>${a}</b><span class="muted">${c[j]} quests</span></div><div class="bar"><i style="width:${Math.min(100,c[j]*2)}%"></i></div>`).join('');
+  $('ranks').innerHTML=RANKS.map((a,j)=>`<div class="item ${j<=r?'done':''}"><span><b>${a[0]}</b> · ${a[1]}</span><em class="xp">${j<=r?'UNLOCKED':a[2]+' XP'}</em></div>`).join('');
+  $('challenges').innerHTML=CH.map((a,j)=>item(S.ch[monday()+':'+j],`<b>${a[0]}</b><br><span class="muted">${a[1]}</span>`,`+${a[2]} XP`,`claim(${j})`)).join('');
+  $('records').innerHTML=['100m','30m'].map(m=>{const l=S.times.filter(t=>t.m==m);return l.length?`<h3>${m} best: ${Math.min(...l.map(t=>t.s)).toFixed(2)}s</h3><div class="muted">${l.slice(-5).reverse().map(t=>t.d+' — '+Number(t.s).toFixed(2)+'s').join('<br>')}</div>`:''}).join('')||'<p class="muted">No times yet.</p>';
+  calendar();
+}
+function addTime(){const s=parseFloat($('time').value);if(!(s>=2&&s<=60))return toast('Enter a time from 2 to 60 seconds');S.times.push({m:$('dist').value,s,d:key()});$('time').value='';save();render();toast('Time saved')}
+let view=new Date();view.setDate(1);
+function move(n){view.setMonth(view.getMonth()+n);calendar()}
+function calendar(){
+  const y=view.getFullYear(),m=view.getMonth();
+  $('month').textContent=view.toLocaleString('en',{month:'long',year:'numeric'});
+  let h=['M','T','W','T','F','S','S'].map(a=>`<div class="h">${a}</div>`).join('')+'<div class="h"></div>'.repeat(wd(view));
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=key(new Date(y,m,d));h+=`<div class="l${done(k).length} ${k==key()?'now':''}">${d}</div>`}
+  $('cal').innerHTML=h;
+}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='harsh-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const v=JSON.parse(t);if(!v.days)throw 0;
+  const times=(Array.isArray(v.times)?v.times:[]).filter(a=>['100m','30m'].includes(a.m)&&Number.isFinite(a.s)&&/^\d{4}-\d\d-\d\d$/.test(a.d));
+  S={days:v.days,ch:v.ch||{},times};save();render();toast('Backup restored')}).catch(()=>toast('Invalid backup file'));e.target.value=''};
+
+/* navigation */
+$('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+function show(id){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==id));scrollTo(0,0)}
+$('nav').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+$('accept').onclick=()=>{$('intro').classList.add('hide');burst();show('home')};
+
+$('week').innerHTML=WEEK.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]}</td></tr>`).join('');
+$('schedule').innerHTML=SCHEDULE.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td></tr>`).join('');
+/* animated figures. Each pose: head, neck, hip, knee1, foot1, knee2, foot2, elbow1, hand1, elbow2, hand2 */
+const stand='55,18 55,29 55,56 55,73 55,91 49,73 46,91 66,42 74,52 45,43 42,55';
+const POSE={
+'A-Skip':['55,18 55,29 55,56 76,56 74,76 53,73 50,91 42,40 48,28 68,42 78,34','55,18 55,29 55,56 57,73 60,91 76,56 74,76 68,42 78,34 42,40 48,28'],
+'B-Skip':['55,18 55,29 55,56 76,53 76,73 53,73 50,91 42,40 48,28 68,42 78,34','53,18 54,29 55,56 76,56 94,68 53,73 50,91 68,42 78,34 42,40 48,28'],
+'High knees':['55,17 55,28 55,55 76,51 76,72 55,73 54,91 40,40 44,27 70,41 78,30','55,17 55,28 55,55 55,73 54,91 76,51 76,72 70,41 78,30 40,40 44,27'],
+'Butt kicks':['60,18 58,29 52,56 58,72 37,66 54,74 58,91 44,40 48,28 72,42 82,34','60,18 58,29 52,56 54,74 58,91 58,72 37,66 72,42 82,34 44,40 48,28'],
+'Leg swings':['55,18 55,29 55,56 70,70 90,74 55,73 55,91 72,40 90,42 45,43 42,55','55,18 55,29 55,56 40,71 24,80 55,73 55,91 72,40 90,42 45,43 42,55'],
+'Wall drive':['72,23 66,32 48,57 70,60 64,79 38,73 28,91 80,44 99,36 82,40 99,32','72,23 66,32 48,57 38,73 28,91 70,60 64,79 80,44 99,36 82,40 99,32'],
+'3-point start':['76,48 66,52 38,58 62,70 50,91 26,76 12,91 70,72 74,91 52,46 38,42','90,28 82,36 58,56 80,64 78,84 40,72 24,91 94,46 100,32 66,48 52,56'],
+'Pogo hops':['55,18 55,29 55,56 58,73 55,91 52,73 49,91 66,42 74,50 44,42 36,50','55,8 55,19 55,46 58,63 55,80 52,63 49,80 66,32 74,38 44,32 36,38'],
+'Squat':[stand,'55,37 52,47 40,69 66,69 58,91 62,72 49,91 68,55 84,52 66,58 80,58'],
+'Glute bridge':['14,83 24,85 52,85 70,66 80,91 66,68 74,91 36,90 48,91 34,90 46,91','14,83 24,84 50,66 72,60 80,91 68,62 74,91 36,90 48,91 34,90 46,91'],
+'Side plank':['20,57 29,63 56,82 74,86 94,91 74,88 92,91 29,91 48,91 38,74 50,80','20,49 29,56 56,68 74,78 94,91 74,80 92,91 29,91 48,91 38,66 52,69']};
+const STEPS={
+'A-Skip':['Stand tall on the balls of your feet.','Skip and lift one knee to hip height, toe up.','Swing the opposite arm, then switch sides.'],
+'B-Skip':['Lift your knee like an A-skip.','Gently open the lower leg forward.','Bring the foot down under your hips.'],
+'High knees':['Keep your chest tall.','Lift knees in turn with quick, light steps.','Pump your arms opposite to your legs.'],
+'Butt kicks':['Jog gently.','Fold one heel up toward your hips.','Switch legs and stay relaxed.'],
+'Leg swings':['Hold a wall or support.','Swing one leg forward and back.','Keep your body still. Change legs.'],
+'Wall drive':['Put your hands on a wall and lean in a straight line.','Drive one knee forward.','Switch legs while keeping your back straight.'],
+'3-point start':['Set one foot forward with one hand down.','Push the ground behind you with both legs.','Rise gradually as you run.'],
+'Pogo hops':['Stand tall with soft knees.','Make small bounces from your ankles.','Land quietly.'],
+'Squat':['Feet about shoulder width apart.','Sit hips down and back, feet flat.','Stand up smoothly.'],
+'Glute bridge':['Lie on your back with knees bent.','Squeeze your hips and lift.','Hold briefly and lower slowly.'],
+'Side plank':['Put your elbow under your shoulder.','Lift your hips into a straight line.','Breathe, then lower and change sides.']};
+function figure(name,secs){
+  const f=POSE[name].map(p=>p.split(' '));
+  const [h1,h2]=f.map(p=>p[0].split(','));
+  return `<svg class="demo" data-name="${name}" data-secs="${secs}" viewBox="0 0 110 100" role="img" aria-label="${name} demonstration" fill="none" stroke="#e5d8ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 95H105" stroke="#42c5ff" stroke-width="1.5"/>${name=='Wall drive'?'<path d="M103 8V95" stroke="#42c5ff"/>':''}
+  <circle cx="${h1[0]}" cy="${h1[1]}" r="7"/>
+  <path class="body" d="${body(f[0])}"/></svg>`;
+}
+const body=p=>`M${p[1]}L${p[2]}L${p[3]}L${p[4]}M${p[2]}L${p[5]}L${p[6]}M${p[1]}L${p[7]}L${p[8]}M${p[1]}L${p[9]}L${p[10]}`;
+const FR={};for(const n in POSE)FR[n]=POSE[n].map(p=>p.split(' ').map(q=>q.split(',').map(Number)));
+let clock=0,last=0;
+function pose(v,t){
+  const [a,b]=FR[v.dataset.name],k=(1-Math.cos(t/v.dataset.secs*2*Math.PI))/2;
+  const p=a.map((q,i)=>[q[0]+(b[i][0]-q[0])*k,q[1]+(b[i][1]-q[1])*k]);
+  const c=v.querySelector('circle');c.setAttribute('cx',p[0][0]);c.setAttribute('cy',p[0][1]);
+  v.querySelector('.body').setAttribute('d',body(p));
+}
+function tick(now){
+  const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+  if(!$('demo').classList.contains('hide')){if(!paused){clock+=dt;const v=$('demoBody').querySelector('svg');pose(v,clock)}}
+  else if(!calm){const t=now/1000;document.querySelectorAll('#exercises.on .demo').forEach(v=>pose(v,t))}
+  requestAnimationFrame(tick);
+}
+let calm=false;try{calm=localStorage.getItem('harsh_still')=='1'}catch(e){}
+const speed=n=>['Squat','Glute bridge','Side plank','Leg swings','3-point start'].includes(n)?2.4:.9;
+$('exList').innerHTML=EX.map((e,i)=>`<button class="card" onclick="openDemo(${i})">${figure(e[0],speed(e[0]))}<h3>${e[0]}</h3><p class="muted">${e[1]}</p><span class="xp">${e[2]} · Tap to learn ▶</span></button>`).join('');
+let cur=0,slow=false,paused=false;
+function drawDemo(){
+  const e=EX[cur];
+  $('demoBody').innerHTML=`<div class="eye">SKILL ${cur+1} / ${EX.length}</div><h2>${e[0]}</h2>${figure(e[0],speed(e[0])*(slow?2.5:1))}<ol>${STEPS[e[0]].map(t=>`<li>${t}</li>`).join('')}</ol><p class="xp">Example: ${e[2]}</p>`;
+  $('slow').textContent=slow?'🐇 Normal':'🐢 Slow';paused=false;clock=0;$('pause').textContent='⏸ Pause';
+}
+function openDemo(i){cur=i;slow=false;$('demo').classList.remove('hide');drawDemo()}
+$('slow').onclick=()=>{slow=!slow;drawDemo()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Play':'⏸ Pause'};
+$('close').onclick=()=>$('demo').classList.add('hide');
+addEventListener('keydown',e=>{if(e.key=='Escape')$('demo').classList.add('hide')});
+
+/* race guide */
+const PH=[['Start','Hands behind the line, hips up, stay still and listen.',20],['Drive (about 0–30m)','Lean forward, push hard and rise gradually.',95],['Top speed (about 30–70m)','Run tall. Relax your face and shoulders.',190],['Finish (about 70–100m)','Keep your form and run through the line.',298]];
+function setPhase(i){
+  $('phase').textContent=PH[i][0];$('phaseText').textContent=PH[i][1];
+  $('dot').style.transform=`translateX(${PH[i][2]}px)`;
+}
+$('race').innerHTML='<path d="M20 65H300" stroke="#42c5ff" stroke-width="3"/><path d="M300 25V65" stroke="#ffd66b" stroke-width="3" stroke-dasharray="5 4"/><g fill="#a59cc6" font-size="11" text-anchor="middle"><text x="20" y="82">0m</text><text x="104" y="82">30m</text><text x="216" y="82">70m</text><text x="300" y="82">100m</text></g><g id="dot" style="transition:transform 1s"><text y="55" font-size="30" text-anchor="middle" transform="scale(-1 1)">🏃</text></g>';
+setPhase(0);
+$('quote').textContent=QUOTES[new Date().getDate()%QUOTES.length];
+
+/* particle effects */
+const cv=$('fx'),g=cv.getContext('2d');
+let P=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}
+addEventListener('resize',size);size();
+const spark=(x,y,vx,vy,life)=>P.push({x,y,vx,vy,life,r:Math.random()*2.5+.5,c:Math.random()<.5?'#a76cff':'#42c5ff'});
+function burst(){if(calm)return;for(let i=0;i<120;i++){const a=Math.random()*6.28,v=Math.random()*8+2;spark(innerWidth/2,innerHeight/2,Math.cos(a)*v,Math.sin(a)*v,60)}}
+function loop(){
+  g.clearRect(0,0,cv.width,cv.height);
+  if(P.length<90)spark(Math.random()*cv.width,cv.height,Math.random()-.5,-Math.random()*1.8-.4,400);
+  P=P.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;g.globalAlpha=Math.min(1,p.life/60)*.8;g.fillStyle=p.c;g.fillRect(p.x,p.y,p.r,p.r*4);return p.life>0&&p.y>-10});
+  requestAnimationFrame(loop);
+}
+loop();
+requestAnimationFrame(tick);
+function motion(){
+  document.body.classList.toggle('still',calm);cv.style.display=calm?'none':'';
+  $('motion').textContent=calm?'✨ Animation: Off':'✨ Animation: On';
+}
+$('motion').onclick=()=>{calm=!calm;try{localStorage.setItem('harsh_still',calm?'1':'0')}catch(e){}motion()};
+motion();
+
+render();show('home');
+</script>
+</body>
+</html>
